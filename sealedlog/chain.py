@@ -28,7 +28,7 @@ Key = Union[str, bytes, None]
 
 def canonical(obj: Any) -> str:
     """A deterministic JSON string: sorted keys, no insignificant whitespace."""
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 def _key_bytes(key: Key) -> Optional[bytes]:
@@ -79,11 +79,14 @@ def verify_records(records: Iterable[Record], *, genesis: str = GENESIS, key: Ke
     count = 0
     head: Optional[str] = None
     for r in records:
+        if type(r.seq) is not int:
+            return Verification(False, count, head, None, f"invalid sequence type (expected int, got {type(r.seq).__name__})")
         if r.seq != expected:
             return Verification(False, count, head, r.seq, f"out of sequence (expected {expected}, got {r.seq})")
         if r.prev != prev:
             return Verification(False, count, head, r.seq, "broken link (prev does not match the previous seal)")
-        if seal_record(r.seq, r.ts, r.prev, r.entry, key=key) != r.seal:
+        expected_seal = seal_record(r.seq, r.ts, r.prev, r.entry, key=key)
+        if not isinstance(r.seal, str) or not hmac.compare_digest(expected_seal.encode("utf-8"), r.seal.encode("utf-8")):
             return Verification(False, count, head, r.seq, "tampered (seal does not match the record's contents)")
         prev = r.seal
         head = r.seal

@@ -17,7 +17,7 @@ Pure standard library. SHA-256 by default, or keyed HMAC-SHA256 with a secret.
 from .chain import GENESIS, Record, Verification, canonical, seal_record, verify_records
 from .log import Log, LogError
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "Log",
