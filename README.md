@@ -36,8 +36,10 @@ out as one small, readable library.
 ## Install
 
 ```bash
-pip install sealedlog
+pip install nirrylabs-sealedlog
 ```
+
+Imports as `sealedlog` and installs the `sealedlog` CLI.
 
 Or vendor the `sealedlog/` package — it's pure standard library, no build step.
 
