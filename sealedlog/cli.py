@@ -24,7 +24,10 @@ from .log import Log, LogError
 def _key(args):
     if getattr(args, "key_file", None):
         with open(args.key_file, "rb") as f:
-            return f.read().strip()
+            key = f.read().strip()
+        if not key:
+            raise ValueError(f"key file is empty or whitespace: {args.key_file}")
+        return key
     return None
 
 
@@ -43,8 +46,9 @@ def _cmd_append(args) -> int:
             print(f"sealedlog: entry is not valid JSON: {err}", file=sys.stderr)
             return 2
     try:
-        record = Log(args.path, key=_key(args)).append(entry)
-    except (OSError, LogError) as err:
+        key = _key(args)
+        record = Log(args.path, key=key).append(entry)
+    except (OSError, ValueError, LogError) as err:
         print(f"sealedlog: {err}", file=sys.stderr)
         return 2
     print(record.seal)
@@ -52,7 +56,12 @@ def _cmd_append(args) -> int:
 
 
 def _cmd_verify(args) -> int:
-    log = Log(args.path, key=_key(args))
+    try:
+        key = _key(args)
+    except (OSError, ValueError) as err:
+        print(f"sealedlog: {err}", file=sys.stderr)
+        return 2
+    log = Log(args.path, key=key)
     try:
         result = log.verify()
     except (OSError, LogError) as err:
@@ -72,8 +81,9 @@ def _cmd_verify(args) -> int:
 
 def _cmd_head(args) -> int:
     try:
-        head = Log(args.path, key=_key(args)).head()
-    except (OSError, LogError) as err:
+        key = _key(args)
+        head = Log(args.path, key=key).head()
+    except (OSError, ValueError, LogError) as err:
         print(f"sealedlog: {err}", file=sys.stderr)
         return 2
     if head is None:

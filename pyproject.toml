@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nirrylabs-sealedlog"
-version = "0.1.0"
+version = "0.1.1"
 description = "A tamper-evident, append-only log: every entry is hash-chained to the one before it, so any change breaks the seals. Pure standard library."
 readme = "README.md"
 requires-python = ">=3.9"

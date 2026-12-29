@@ -7,7 +7,7 @@ authors:
     affiliation: "Nirry Labs"
     email: "labs@nirry.net"
     orcid: "https://orcid.org/0009-0007-7201-1234"
-version: "0.1.0"
+version: "0.1.1"
 license: "MIT"
 url: "https://nirry.net"
 repository-code: "https://github.com/nirry-dev/sealedlog"
